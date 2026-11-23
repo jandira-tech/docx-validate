@@ -109,7 +109,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
  * `schemas/` directory. Mirrors `BaseSchemaValidator.SCHEMA_MAPPINGS`.
  */
 const SCHEMA_MAPPINGS: Record<string, string> = {
-    word: "ISO-IEC29500-4_2016/wml.xsd",
+    word: "microsoft/wml-with-drawing-extensions.xsd",
     ppt: "ISO-IEC29500-4_2016/pml.xsd",
     xl: "ISO-IEC29500-4_2016/sml.xsd",
     "[Content_Types].xml": "ecma/fourth-edition/opc-contentTypes.xsd",
@@ -131,12 +131,20 @@ const SCHEMA_MAPPINGS: Record<string, string> = {
     sig: "ecma/fourth-edition/opc-digSig.xsd",
 };
 
-// These namespaces are understood only when validating their standalone
-// mapped part schemas. wml.xsd does not import these Microsoft extensions.
-const SCHEMA_NAMESPACE_CAPABILITIES: Readonly<Record<string, string>> = {
-    "wml-2012.xsd": NS.W15,
-    "wml-cex-2018.xsd": NS.W16CEX,
-    "wml-cid-2016.xsd": NS.W16CID,
+// These namespaces are understood only when validating against the mapped
+// schema that declares them. wml.xsd itself imports no Microsoft extension;
+// the WordprocessingML entry schema adds the Word 2010 drawing namespaces
+// (wps, wpg, wpc) that a:graphicData's strict wildcard demands, so an
+// mc:Choice requiring them is kept, as Word keeps it.
+const SCHEMA_NAMESPACE_CAPABILITIES: Readonly<Record<string, readonly string[]>> = {
+    "wml-2012.xsd": [NS.W15],
+    "wml-cex-2018.xsd": [NS.W16CEX],
+    "wml-cid-2016.xsd": [NS.W16CID],
+    "wml-with-drawing-extensions.xsd": [
+        "http://schemas.microsoft.com/office/word/2010/wordprocessingShape",
+        "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup",
+        "http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas",
+    ],
 };
 
 /**
@@ -2323,13 +2331,13 @@ export class BaseSchemaValidator {
         // ASCII case-insensitive, as the schema mapping is (#377).
         const firstSegment = asciiLowerCase(rel.split(/[\\/]/)[0] ?? "");
         if (MAIN_CONTENT_FOLDERS.has(firstSegment)) {
-            const schemaNamespace = SCHEMA_NAMESPACE_CAPABILITIES[path.basename(this._getSchemaPath(xmlFile) ?? "")];
+            const schemaNamespaces = SCHEMA_NAMESPACE_CAPABILITIES[path.basename(this._getSchemaPath(xmlFile) ?? "")];
             // A Strict part understands the purl.oclc.org counterparts of the
             // Transitional namespaces its iso-strict schema validates.
             const baseUnderstood = dom.documentElement?.namespaceURI?.startsWith(STRICT_OOXML_NS_PREFIX)
                 ? STRICT_UNDERSTOOD_NAMESPACES
                 : UNDERSTOOD_NAMESPACES;
-            const understood = schemaNamespace ? new Set([...baseUnderstood, schemaNamespace]) : baseUnderstood;
+            const understood = schemaNamespaces ? new Set([...baseUnderstood, ...schemaNamespaces]) : baseUnderstood;
             const compatible = applyMarkupCompatibility(dom, { understood });
             const located = (found: readonly ValidationIssue[]): ValidationIssue[] => {
                 const relocated = found.map((issue) =>
