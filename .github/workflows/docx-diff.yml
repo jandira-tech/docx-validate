@@ -13,7 +13,7 @@ on:
 
 jobs:
     validator-diff:
-        runs-on: ubuntu-latest
+        runs-on: self-hosted
         permissions:
             pull-requests: write # post the find-or-update PR comment
             contents: read
