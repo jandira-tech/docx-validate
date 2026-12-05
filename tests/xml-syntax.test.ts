@@ -173,7 +173,7 @@ describe("checkXmlSyntax: one engine parse per byte array", () => {
     });
 
     const mockEngine = (options: { failFirstImport?: boolean } = {}) => {
-        const fromBuffer = vi.fn(() => ({ warnings: [{ message: "worth knowing\n", level: 1, line: 2, col: 3 }], dispose: () => {} }));
+        const fromBuffer = vi.fn(() => ({ warnings: [{ message: "worth knowing\n", level: 1, line: 2, col: 3 }], dispose: vi.fn() }));
         let reads = 0;
         vi.doMock("libxml2-wasm", () => ({
             XmlDocument: { fromBuffer },
