@@ -83,7 +83,7 @@
         "@types/node": "^26.6.6",
         "@types/tmp": "^0.2.6",
         "@typescript/native-preview": "7.0.0-dev.20260707.2",
-        "@vitest/coverage-v8": "5.0.5",
+        "@vitest/coverage-v8": "5.1.0",
         "bumpp": "^12.3.0",
         "cspell": "^10.4.0",
         "oxfmt": "^0.75.0",
@@ -92,8 +92,8 @@
         "publint": "^0.3.25",
         "tsx": "^4.23.15",
         "typescript": "^7.0.2",
-        "vite-plus": "1.4.0",
-        "vitest": "5.0.5"
+        "vite-plus": "1.5.1",
+        "vitest": "5.1.0"
     },
     "packageManager": "pnpm@12.8.2",
     "dependencies": {

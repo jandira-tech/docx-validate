@@ -141,6 +141,38 @@ export const checkXmlSyntax = async (
     partName: string,
     ceilings: ResourceCeilings = DEFAULT_RESOURCE_CEILINGS,
 ): Promise<ValidationIssue[]> => {
+    const key = `${partName}\u0000${ceilings.maxDepth}\u0000${ceilings.maxAttributes}\u0000${ceilings.maxEntityDeclarations}`;
+    let byKey = syntaxResults.get(bytes);
+    if (byKey === undefined) {
+        byKey = new Map();
+        syntaxResults.set(bytes, byKey);
+    }
+    let result = byKey.get(key);
+    if (result === undefined) {
+        const pending = syntaxIssues(bytes, partName, ceilings);
+        result = pending;
+        byKey.set(key, pending);
+        // A rejection is not a result: the next call tries again.
+        pending.catch(() => byKey.delete(key));
+    }
+    // Each caller gets its own issue objects, so one caller's edits never
+    // reach another's findings.
+    return (await result).map((issue) => ({ ...issue }));
+};
+
+/**
+ * `checkXmlSyntax` results per byte array. One validation reads a part's
+ * bytes through several call sites (the XML pass, the read model, the
+ * validators' own passes), and each call decoded, pre-scanned and parsed the
+ * whole part again: a 2.4 MB main document went through libxml2 about twenty
+ * times in one word-valid run. The result depends only on the bytes, the part
+ * name and the three ceilings the pre-scan reads, and parsing never writes,
+ * so it is computed once per byte array and key. The WeakMap lets an entry go
+ * with its bytes.
+ */
+const syntaxResults = new WeakMap<Uint8Array, Map<string, Promise<readonly ValidationIssue[]>>>();
+
+const syntaxIssues = async (bytes: Uint8Array, partName: string, ceilings: ResourceCeilings): Promise<ValidationIssue[]> => {
     // One linear pre-scan before the engine parse: an attribute, entity or
     // (caller-lowered) depth bomb is refused with its named ceiling and the
     // engine never parses the bytes. A depth breach at libxml2's own limit is
