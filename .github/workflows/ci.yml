@@ -4,6 +4,7 @@ on:
     push:
         branches: [main]
     pull_request:
+        types: [opened, synchronize, reopened, closed]
         # main plus the stacked element-fixture PR branch, so the stacked PR's
         # word-element-invalid-fixtures suite runs in CI before it merges.
         branches: [main, vibe/wml-element-fixtures-c7b006]
@@ -11,8 +12,14 @@ on:
 permissions:
     contents: read
 
+concurrency:
+    # PR runs share a per-PR group; the 'closed' event (merge) joins it and cancels in-flight checks.
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
     test:
+        if: github.event.action != 'closed'
         runs-on: self-hosted
         strategy:
             fail-fast: false
