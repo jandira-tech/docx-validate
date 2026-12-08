@@ -46,6 +46,8 @@
  * Parsing never writes: bytes go in, issues come out.
  */
 
+import { Buffer } from "node:buffer";
+
 import { DEFAULT_RESOURCE_CEILINGS, type ResourceCeilings } from "./resource-ceilings";
 import type { Severity, ValidationIssue } from "./types";
 import { decodeXmlBytes } from "./xml-helpers";
@@ -141,6 +143,42 @@ export const checkXmlSyntax = async (
     partName: string,
     ceilings: ResourceCeilings = DEFAULT_RESOURCE_CEILINGS,
 ): Promise<ValidationIssue[]> => {
+    const key = `${partName}\u0000${ceilings.maxDepth}\u0000${ceilings.maxAttributes}\u0000${ceilings.maxEntityDeclarations}`;
+    let cached = syntaxResults.get(bytes);
+    const current = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    if (cached === undefined || !cached.snapshot.equals(current)) {
+        cached = { snapshot: Buffer.from(bytes), byKey: new Map() };
+        syntaxResults.set(bytes, cached);
+    }
+    const { snapshot, byKey } = cached;
+    let result = byKey.get(key);
+    if (result === undefined) {
+        const pending = syntaxIssues(snapshot, partName, ceilings);
+        result = pending;
+        byKey.set(key, pending);
+        // A rejection is not a result: the next call tries again.
+        pending.catch(() => byKey.delete(key));
+    }
+    // Each caller gets its own issue objects, so one caller's edits never
+    // reach another's findings.
+    return (await result).map((issue) => ({ ...issue }));
+};
+
+/**
+ * `checkXmlSyntax` results per byte array. One validation reads a part's
+ * bytes through several call sites (the XML pass, the read model, the
+ * validators' own passes), and each call decoded, pre-scanned and parsed the
+ * whole part again: a 2.4 MB main document went through libxml2 about twenty
+ * times in one word-valid run. The result depends only on the bytes, the part
+ * name and the three ceilings the pre-scan reads, and parsing never writes,
+ * so it is computed once per unchanged byte array and key. An owned snapshot
+ * keeps the pre-scan and parser consistent across engine loading; comparing
+ * current bytes to it prevents stale findings after caller mutation. The
+ * WeakMap lets an entry go with its bytes.
+ */
+const syntaxResults = new WeakMap<Uint8Array, { snapshot: Buffer; byKey: Map<string, Promise<readonly ValidationIssue[]>> }>();
+
+const syntaxIssues = async (bytes: Uint8Array, partName: string, ceilings: ResourceCeilings): Promise<ValidationIssue[]> => {
     // One linear pre-scan before the engine parse: an attribute, entity or
     // (caller-lowered) depth bomb is refused with its named ceiling and the
     // engine never parses the bytes. A depth breach at libxml2's own limit is

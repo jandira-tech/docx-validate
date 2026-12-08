@@ -32,7 +32,14 @@ import { mapXmlDiagnostics } from "../src/lib/xml-syntax";
 describe("mapXmlDiagnostics", () => {
     it("maps a fatal well-formedness diagnostic to xml-syntax with the original part path and 1-based line/column", () => {
         const issues = mapXmlDiagnostics(
-            [{ message: "Opening and ending tag mismatch: b line 3 and a\n", level: 3, line: 3, col: 11 }],
+            [
+                {
+                    message: "Opening and ending tag mismatch: b line 3 and a\n",
+                    level: 3,
+                    line: 3,
+                    col: 11,
+                },
+            ],
             "word/document.xml",
         );
         expect(issues).toEqual([
@@ -143,7 +150,12 @@ describe("checkXmlSyntax — engine failures without structured detail", () => {
         const { checkXmlSyntax } = await import("../src/lib/xml-syntax");
 
         expect(await checkXmlSyntax(new Uint8Array([0x3c]), "word/document.xml")).toEqual([
-            { severity: "error", code: "xml-syntax", message: "engine exploded", path: "word/document.xml" },
+            {
+                severity: "error",
+                code: "xml-syntax",
+                message: "engine exploded",
+                path: "word/document.xml",
+            },
         ]);
     });
 
@@ -152,7 +164,10 @@ describe("checkXmlSyntax — engine failures without structured detail", () => {
         const dispose = vi.fn();
         vi.doMock("libxml2-wasm", () => ({
             XmlDocument: {
-                fromBuffer: () => ({ warnings: [{ message: "something worth knowing\n", level: 1, line: 0, col: 0 }], dispose }),
+                fromBuffer: () => ({
+                    warnings: [{ message: "something worth knowing\n", level: 1, line: 0, col: 0 }],
+                    dispose,
+                }),
             },
             XmlParseError: class extends Error {},
             ParseOption: { XML_PARSE_NONET: 2048, XML_PARSE_NO_XXE: 8388608 },
@@ -160,8 +175,121 @@ describe("checkXmlSyntax — engine failures without structured detail", () => {
         const { checkXmlSyntax } = await import("../src/lib/xml-syntax");
 
         expect(await checkXmlSyntax(new Uint8Array([0x3c]), "word/document.xml")).toEqual([
-            { severity: "warning", code: "xml-syntax", message: "something worth knowing", path: "word/document.xml" },
+            {
+                severity: "warning",
+                code: "xml-syntax",
+                message: "something worth knowing",
+                path: "word/document.xml",
+            },
         ]);
         expect(dispose).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("checkXmlSyntax: one engine parse per byte array", () => {
+    afterEach(() => {
+        vi.doUnmock("libxml2-wasm");
+        vi.resetModules();
+    });
+
+    const mockEngine = (options: { failFirstImport?: boolean } = {}) => {
+        const fromBuffer = vi.fn((_bytes: Uint8Array) => ({
+            warnings: [{ message: "worth knowing\n", level: 1, line: 2, col: 3 }],
+            dispose: vi.fn(),
+        }));
+        let reads = 0;
+        vi.doMock("libxml2-wasm", () => ({
+            XmlDocument: { fromBuffer },
+            XmlParseError: class extends Error {},
+            get ParseOption() {
+                reads += 1;
+                if (options.failFirstImport === true && reads === 1) {
+                    throw new Error("engine not ready");
+                }
+                return { XML_PARSE_NONET: 2048, XML_PARSE_NO_XXE: 8388608 };
+            },
+        }));
+        return fromBuffer;
+    };
+
+    const WARNING = {
+        severity: "warning",
+        code: "xml-syntax",
+        message: "worth knowing",
+        path: "word/document.xml",
+        line: 2,
+        column: 3,
+    };
+
+    it("rechecks an array changed from valid XML to malformed XML", async () => {
+        vi.resetModules();
+        const { checkXmlSyntax } = await import("../src/lib/xml-syntax");
+        const bytes = new TextEncoder().encode("<a/>");
+        expect(await checkXmlSyntax(bytes, "word/document.xml")).toEqual([]);
+        bytes.set(new TextEncoder().encode("<a >"));
+        expect(await checkXmlSyntax(bytes, "word/document.xml")).toEqual(
+            expect.arrayContaining([expect.objectContaining({ severity: "error", code: "xml-syntax" })]),
+        );
+        bytes.set(new TextEncoder().encode("<a/>"));
+        expect(await checkXmlSyntax(bytes, "word/document.xml")).toEqual([]);
+    });
+
+    it("parses the original Buffer snapshot when the caller mutates during engine loading", async () => {
+        vi.resetModules();
+        const fromBuffer = mockEngine();
+        const { checkXmlSyntax } = await import("../src/lib/xml-syntax");
+        const bytes = Buffer.from("<a/>");
+        const pending = checkXmlSyntax(bytes, "word/document.xml");
+        bytes.set(new TextEncoder().encode("<a >"));
+        await pending;
+        expect(new TextDecoder().decode(fromBuffer.mock.calls[0]![0])).toBe("<a/>");
+        await checkXmlSyntax(bytes, "word/document.xml");
+        expect(new TextDecoder().decode(fromBuffer.mock.calls[1]![0])).toBe("<a >");
+    });
+
+    it("parses the same bytes for the same part once, and gives each caller its own issue objects", async () => {
+        vi.resetModules();
+        const fromBuffer = mockEngine();
+        const { checkXmlSyntax } = await import("../src/lib/xml-syntax");
+        const bytes = new TextEncoder().encode("<a/>");
+
+        const [first, second] = await Promise.all([checkXmlSyntax(bytes, "word/document.xml"), checkXmlSyntax(bytes, "word/document.xml")]);
+        first[0]!.message = "edited by the first caller";
+        first.push({ severity: "error", code: "xml-syntax", message: "added", path: "x" });
+        const third = await checkXmlSyntax(bytes, "word/document.xml");
+
+        expect(fromBuffer).toHaveBeenCalledTimes(1);
+        expect(second).toEqual([WARNING]);
+        expect(third).toEqual([WARNING]);
+        expect(third[0]).not.toBe(second[0]);
+    });
+
+    it("parses again for another part name, other ceilings, or other bytes with the same content", async () => {
+        vi.resetModules();
+        const fromBuffer = mockEngine();
+        const { checkXmlSyntax } = await import("../src/lib/xml-syntax");
+        const { DEFAULT_RESOURCE_CEILINGS } = await import("../src/lib/resource-ceilings");
+        const bytes = new TextEncoder().encode("<a/>");
+
+        await checkXmlSyntax(bytes, "word/document.xml");
+        expect(await checkXmlSyntax(bytes, "word/styles.xml")).toEqual([{ ...WARNING, path: "word/styles.xml" }]);
+        await checkXmlSyntax(bytes, "word/document.xml", {
+            ...DEFAULT_RESOURCE_CEILINGS,
+            maxAttributes: 7,
+        });
+        await checkXmlSyntax(new TextEncoder().encode("<a/>"), "word/document.xml");
+
+        expect(fromBuffer).toHaveBeenCalledTimes(4);
+    });
+
+    it("does not keep a failed check: the next call runs it again", async () => {
+        vi.resetModules();
+        const fromBuffer = mockEngine({ failFirstImport: true });
+        const { checkXmlSyntax } = await import("../src/lib/xml-syntax");
+        const bytes = new TextEncoder().encode("<a/>");
+
+        await expect(checkXmlSyntax(bytes, "word/document.xml")).rejects.toThrow("engine not ready");
+        expect(await checkXmlSyntax(bytes, "word/document.xml")).toEqual([WARNING]);
+        expect(fromBuffer).toHaveBeenCalledTimes(1);
     });
 });
