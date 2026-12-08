@@ -15,7 +15,7 @@
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">type</span> <span class="tsd-kind-type-alias">ResourceCeilings</span> <span class="tsd-signature-symbol">=</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#maxattributes">maxAttributes</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxcompressionratio">maxCompressionRatio</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxdepth">maxDepth</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxentitydeclarations">maxEntityDeclarations</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxentries">maxEntries</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxfieldmarkers">maxFieldMarkers</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxgridspan">maxGridSpan</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxpartbytes">maxPartBytes</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxtotaluncompressedbytes">maxTotalUncompressedBytes</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L40">src/lib/resource-ceilings.ts:40</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L40">src/lib/resource-ceilings.ts:40</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -42,63 +42,63 @@
 <div class="tsd-comment tsd-typography"><p>Attributes on one XML element (attribute bomb).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L52">src/lib/resource-ceilings.ts:52</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L52">src/lib/resource-ceilings.ts:52</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxcompressionratio"><span>max<wbr/>Compression<wbr/>Ratio</span><a href="#maxcompressionratio" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxCompressionRatio</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Declared uncompressed/compressed ratio of one entry (a lie past deflate's ~1032:1 ceiling).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L46">src/lib/resource-ceilings.ts:46</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L46">src/lib/resource-ceilings.ts:46</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxdepth"><span>max<wbr/>Depth</span><a href="#maxdepth" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxDepth</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Element nesting depth of one XML part. Mirrors libxml2's own limit without <code>XML_PARSE_HUGE</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L50">src/lib/resource-ceilings.ts:50</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L50">src/lib/resource-ceilings.ts:50</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxentitydeclarations"><span>max<wbr/>Entity<wbr/>Declarations</span><a href="#maxentitydeclarations" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxEntityDeclarations</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p><code>&lt;!ENTITY</code> declarations in one XML part (entity bomb backstop; the parser never expands them).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L54">src/lib/resource-ceilings.ts:54</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L54">src/lib/resource-ceilings.ts:54</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxentries"><span>max<wbr/>Entries</span><a href="#maxentries" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxEntries</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>File entries the archive's central directory may declare (entry flood).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L42">src/lib/resource-ceilings.ts:42</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L42">src/lib/resource-ceilings.ts:42</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxfieldmarkers"><span>max<wbr/>Field<wbr/>Markers</span><a href="#maxfieldmarkers" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxFieldMarkers</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Field markers (<code>w:fldChar</code>, <code>w:instrText</code>, <code>w:fldSimple</code>) in one story part.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L58">src/lib/resource-ceilings.ts:58</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L58">src/lib/resource-ceilings.ts:58</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxgridspan"><span>max<wbr/>Grid<wbr/>Span</span><a href="#maxgridspan" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxGridSpan</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p><code>w:gridSpan</code> value of one table cell (Word's table column limit).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L56">src/lib/resource-ceilings.ts:56</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L56">src/lib/resource-ceilings.ts:56</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxpartbytes"><span>max<wbr/>Part<wbr/>Bytes</span><a href="#maxpartbytes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxPartBytes</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Declared uncompressed size of one part, in bytes (decompression bomb).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L44">src/lib/resource-ceilings.ts:44</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L44">src/lib/resource-ceilings.ts:44</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxtotaluncompressedbytes"><span>max<wbr/>Total<wbr/>Uncompressed<wbr/>Bytes</span><a href="#maxtotaluncompressedbytes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxTotalUncompressedBytes</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div>
 <div class="tsd-comment tsd-typography"><p>Cumulative declared uncompressed size of the whole archive, in bytes.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/4dea836647933bba98088a176e294ce60fd1e2f3/src/lib/resource-ceilings.ts#L48">src/lib/resource-ceilings.ts:48</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/jandira-tech/docx-validate/blob/d4a64d274ac687b07c098c84d0b81d67436c1a91/src/lib/resource-ceilings.ts#L48">src/lib/resource-ceilings.ts:48</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
