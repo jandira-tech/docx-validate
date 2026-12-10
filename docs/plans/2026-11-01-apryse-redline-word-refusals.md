@@ -12,21 +12,21 @@ random 50, plus 15 from an earlier stage with Apryse's watermark removed. The
 watermark is not the cause: those 15 fail with it and without it. Each file was
 repaired two ways and reopened:
 
-| Repair | Opens in Word |
-|---|---|
-| hyperlink shape only (shape 1) | 17 / 33 |
-| shapes 1 to 4, plus comment ranges lifted out of runs and fractional twips rounded | 29 / 33 |
+| Repair                                                                             | Opens in Word |
+| ---------------------------------------------------------------------------------- | ------------- |
+| hyperlink shape only (shape 1)                                                     | 17 / 33       |
+| shapes 1 to 4, plus comment ranges lifted out of runs and fractional twips rounded | 29 / 33       |
 
 Comparing the 33 refused files with the 32 that open (Open XML SDK 3.5.1 with no
 error cap, plus lxml), these four shapes appear only in refused files, and every
 refused file has at least one:
 
-| # | Shape | Refused / open | Status |
-|---|---|---|---|
-| 1 | `w:hyperlink` as a child of `w:r`, the run inside `w:del`: `<w:del><w:r><w:hyperlink r:id=…><w:r><w:t>…` | 24 / 0 | **Causal**: fixing it alone opened 17 of 33. Inside `w:ins` Word tolerates it (9 refused / 6 open), so flag the `w:del` case as Word-fatal and the `w:ins` case as a schema error only. Word's own shape: `<w:hyperlink><w:del><w:r><w:delText>…` |
-| 2 | `w:fldSimple` as a child of `w:r` inside `w:del`/`w:ins` | 2 / 0 | needs a single-defect Word probe |
-| 3 | `w:footnoteReference` / `w:endnoteReference` whose id has no note; `w:commentReference` in a package with no `comments.xml` | 12 / 0 | the dangling-footnote diagnostic exists (`docx-diagnostics.ts`); check it fires on these files and covers the comment case |
-| 4 | two `w:bookmarkStart` with the same `w:id` in one part | 7 / 0 | needs a single-defect Word probe |
+| #   | Shape                                                                                                                       | Refused / open | Status                                                                                                                                                                                                                                            |
+| --- | --------------------------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `w:hyperlink` as a child of `w:r`, the run inside `w:del`: `<w:del><w:r><w:hyperlink r:id=…><w:r><w:t>…`                    | 24 / 0         | **Causal**: fixing it alone opened 17 of 33. Inside `w:ins` Word tolerates it (9 refused / 6 open), so flag the `w:del` case as Word-fatal and the `w:ins` case as a schema error only. Word's own shape: `<w:hyperlink><w:del><w:r><w:delText>…` |
+| 2   | `w:fldSimple` as a child of `w:r` inside `w:del`/`w:ins`                                                                    | 2 / 0          | needs a single-defect Word probe                                                                                                                                                                                                                  |
+| 3   | `w:footnoteReference` / `w:endnoteReference` whose id has no note; `w:commentReference` in a package with no `comments.xml` | 12 / 0         | **Already blocking** (#784, #896): `word-footnote-reference-missing`, `word-endnote-reference-missing`, dangling `w:commentReference`. Remaining: confirm it fires on the 12 refused files                                                        |
+| 4   | two `w:bookmarkStart` with the same `w:id` in one part                                                                      | 7 / 0          | needs a single-defect Word probe                                                                                                                                                                                                                  |
 
 The XSD pass may already reject shapes 1 and 2 as unexpected children of `w:r`.
 What's missing is the Word-fatal classification and an issue code naming the
