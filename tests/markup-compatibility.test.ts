@@ -159,6 +159,31 @@ describe("markup compatibility", () => {
         expect(issues[0].message).toContain("5 attributes");
         expect(serializeXml(source)).toBe(before);
     });
+    it("preserves extension warning order while removing adjacent attributes after a forward scan", () => {
+        const source = parseXml(
+            wrap(
+                `<w:p xmlns:w15="${NS.W15}" xmlns:e="urn:future" mc:Ignorable="e" wp14:first="1" w15:second="2" wp14:third="3" e:drop="4" w:keep="5" plain="6"/>`,
+            ),
+        );
+        const before = serializeXml(source);
+        const { document, issues } = applyMarkupCompatibility(source, { understood: UNDERSTOOD_NAMESPACES });
+        expect(issues).toEqual([
+            {
+                severity: "warning",
+                code: "mce-extension-not-ignorable",
+                message: `Removed 3 attributes from the validation view in non-ignorable Office extension namespaces (${WP14}: wp14:first, wp14:third; ${NS.W15}: w15:second). Declare the corresponding prefixes in mc:Ignorable.`,
+            },
+        ]);
+        const paragraph = getElementsByTagNameAll(document).find((element) => element.localName === "p")!;
+        expect(paragraph.hasAttributeNS(NS.MC, "Ignorable")).toBe(false);
+        expect(paragraph.hasAttributeNS(WP14, "first")).toBe(false);
+        expect(paragraph.hasAttributeNS(WP14, "third")).toBe(false);
+        expect(paragraph.hasAttributeNS(NS.W15, "second")).toBe(false);
+        expect(paragraph.hasAttributeNS("urn:future", "drop")).toBe(false);
+        expect(paragraph.getAttributeNS(NS.W, "keep")).toBe("5");
+        expect(paragraph.getAttribute("plain")).toBe("6");
+        expect(serializeXml(source)).toBe(before);
+    });
     it("silently removes Office attributes when their URI is ignorable in scope", () => {
         const { document, issues } = process(wrap(`<w:p xmlns:alias="${WP14}" mc:Ignorable="alias"><w:r wp14:flag="gone"/></w:p>`));
         expect(serializeXml(document)).not.toContain("wp14:flag=");
