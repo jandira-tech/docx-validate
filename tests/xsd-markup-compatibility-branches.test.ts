@@ -108,7 +108,11 @@ describe.each(["strict", "lenient"] as const)(
             expect(errors).toEqual([]);
         });
 
-        it("selects nothing, rather than an un-validatable wps payload, for a Choice requiring wps with no Fallback", async () => {
+        it("validates a Choice requiring wps, which the Word 2010 drawing schemas make understood", async () => {
+            // Before the wps/wpg/wpc schemas were bundled this Choice was
+            // un-validatable and selected nothing; now it is kept and
+            // validated, as Word keeps it, so the incomplete wps:wsp is a
+            // schema error.
             const errors = await schemaWalk(
                 profile,
                 `${W} ${MC} ${WP} ${A} ${WPS}`,
@@ -116,6 +120,19 @@ describe.each(["strict", "lenient"] as const)(
                     `<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="100" cy="100"/><wp:docPr id="1" name="Box"/>` +
                     `<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">` +
                     `<wps:wsp><wps:spPr/></wps:wsp></a:graphicData></a:graphic></wp:inline>` +
+                    `</w:drawing></mc:Choice></mc:AlternateContent></w:r></w:p>`,
+            );
+            expect(errors.some((issue) => issue.message.includes("wordprocessingShape"))).toBe(true);
+        });
+
+        it("accepts a schema-valid wps shape in a Choice requiring wps", async () => {
+            const errors = await schemaWalk(
+                profile,
+                `${W} ${MC} ${WP} ${A} ${WPS}`,
+                `<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing>` +
+                    `<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="100" cy="100"/><wp:docPr id="1" name="Box"/>` +
+                    `<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">` +
+                    `<wps:wsp><wps:cNvSpPr/><wps:spPr/><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline>` +
                     `</w:drawing></mc:Choice></mc:AlternateContent></w:r></w:p>`,
             );
             expect(errors).toEqual([]);

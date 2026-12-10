@@ -13,6 +13,7 @@ on:
             - "pnpm-lock.yaml"
             - ".github/workflows/codeql.yml"
     pull_request:
+        types: [opened, synchronize, reopened, closed]
         branches: [main]
         paths:
             - "**.ts"
@@ -29,10 +30,16 @@ permissions:
     contents: read
     security-events: write
 
+concurrency:
+    # PR runs share a per-PR group; the 'closed' event (merge) joins it and cancels in-flight checks.
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
     analyze:
+        if: github.event.action != 'closed'
         name: Analyze (${{ matrix.language }})
-        runs-on: ubuntu-latest
+        runs-on: self-hosted
 
         strategy:
             fail-fast: false
