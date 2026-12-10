@@ -27,6 +27,21 @@ const DOC = `<?xml version="1.0"?>
     <pkgb:body><pkgb:p>three</pkgb:p></pkgb:body>
 </pkg:document>`;
 
+describe("getChildElements", () => {
+    it("returns direct elements in order without changing mixed-node XML", () => {
+        const dom = parseXml("<root>text<!--comment--><?pi data?><a><nested/></a><![CDATA[data]]><b/></root>");
+        const root = dom.documentElement;
+        const before = serializeXml(dom);
+        const children = xmlHelpers.getChildElements(root);
+        expect(children.map((child) => child.nodeName)).toEqual(["a", "b"]);
+        expect(children[0]).toBe(root.getElementsByTagName("a")[0]);
+        children.pop();
+        expect(xmlHelpers.getChildElements(root).map((child) => child.nodeName)).toEqual(["a", "b"]);
+        expect(serializeXml(dom)).toBe(before);
+        expect(xmlHelpers.getChildElements(root.getElementsByTagName("b")[0]!)).toEqual([]);
+    });
+});
+
 describe("getRelationshipChildren (#434)", () => {
     it("returns only direct Relationship children of a package Relationships root", () => {
         expect(xmlHelpers.getRelationshipChildren).toBeTypeOf("function");
