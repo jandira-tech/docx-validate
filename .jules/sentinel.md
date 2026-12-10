@@ -50,3 +50,9 @@
 **Vulnerability:** `extractZipEntries` checked each entry's `unsafeOriginalName`, but JSZip 3.10.2 records it only for file entries (`if (!input.dir)`, `lib/load.js:78`). A folder record stored as `../evil/` reached the check under its resolved name, and a traversal record that a later entry shadowed under the same resolved name was never checked at all.
 **Learning:** d59bc9a4 (#676's Codex review, released in 0.54.0-rc.1) reads the stored names from the archive's central directory (`zipCentralDirectoryEntries`) and checks every one with `resolveSafeZipEntry` before the first write, in `unpack` and in the redlining staging alike. #1034 had advised always checking `unsafeOriginalName`, which leaves both gaps open. #1167 repeated #685's substring test and dropped #675's control-character escaping.
 **Prevention:** Judge the names the archive stores, read from its central directory, not the view JSZip builds from them.
+
+## 2026-11-20 - Shared Temporary Directory Management in accept-changes Tests
+
+**Context:** Both affected tests already used asynchronous `fs.mkdtemp` and wrapped subsequent work in `try...finally` with `fs.rm`. No ordinary-error cleanup vulnerability was demonstrated.
+**Learning:** `withTempDir` centralizes the same callback-completion and callback-error cleanup pattern, matching the project convention. It also relies on `finally`; forced process termination can still leave temporary directories behind.
+**Prevention:** Use the shared `withTempDir` closure instead of duplicating temporary-directory creation and cleanup. This is a maintainability refactor, not a guarantee of cleanup after process termination.
