@@ -760,7 +760,11 @@ describe("repair plan vs repair() coverage (#622)", () => {
         },
     ];
 
-    it.each(REPAIR_PLAN_CASES)("plans [$expected] for $code", { timeout: 60_000 }, async (c) => {
+    // Each row validates twice, the second time with auto-repair. The two
+    // word-duplicate-(web-)settings fixtures carry a 2.4 MB main document and
+    // took 43 to 63 s under the full suite's contention on CI, so rows get
+    // 120 s rather than failing on a loaded runner.
+    it.each(REPAIR_PLAN_CASES)("plans [$expected] for $code", { timeout: 120_000 }, async (c) => {
         await withTempDir(async (dir) => {
             const file = path.join(dir, `${c.code}.docx`);
             if (c.fixture) {

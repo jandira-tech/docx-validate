@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Entry schema for WordprocessingML story parts: the ISO/IEC 29500 transitional wml.xsd
+     plus the Word 2010 drawing namespaces (wps, wpg, wpc) that a:graphicData's strict
+     wildcard demands declarations for. -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <xsd:import namespace="http://schemas.openxmlformats.org/wordprocessingml/2006/main" schemaLocation="../ISO-IEC29500-4_2016/wml.xsd"/>
+  <xsd:import namespace="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" schemaLocation="wps-2010.xsd"/>
+  <xsd:import namespace="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" schemaLocation="wpg-2010.xsd"/>
+  <xsd:import namespace="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" schemaLocation="wpc-2010.xsd"/>
+</xsd:schema>
