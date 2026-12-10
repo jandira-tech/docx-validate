@@ -63,7 +63,7 @@ describe("BaseSchemaValidator XsdValidator injection", () => {
             const outcome = await v.validateFileAgainstXsd(path.join(dir, "word", "document.xml"));
 
             expect(calls.length).toBe(1);
-            expect(calls[0]!.schemaPath).toContain("wml.xsd");
+            expect(calls[0]!.schemaPath).toContain("wml-with-drawing-extensions.xsd");
             expect(outcome.valid).toBe(true);
         });
     });
