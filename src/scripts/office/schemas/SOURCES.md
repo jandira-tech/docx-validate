@@ -71,3 +71,42 @@ record and are not re-listed here.
 | dublincore/dc.xsd       | 0211363702998068fd633ef97376c53a855c9ed36ce9c68d6d2c38c8f530f676 |
 | dublincore/dcmitype.xsd | 4980845d0bedcf45e707fa64eb47492ae4f95ac4ae42f5c3c68b58c0bc9e8e49 |
 | dublincore/dcterms.xsd  | 6d3f15ca58d6882419efaa94f2fee9d8fc97c10beffd43783a68139a06d6cd6b |
+
+## `microsoft/` — Word 2010 drawing namespaces (wps, wpg, wpc) and their dependencies
+
+- Source: [MS-ODRAWXML] Appendix A "Full XML Schemas", copied from the schema
+  listing on each page of
+  `https://learn.microsoft.com/en-us/openspecs/office_standards/ms-odrawxml/`:
+  §5.1 `drawing/2010/main` (869af0ef-665b-4f28-a596-0917474ede26) →
+  `a14-2010-main.xsd`; §5.2 `word/2010/wordprocessingShape`
+  (f73ea06d-4749-4611-b20b-755df087eb21) → `wps-2010.xsd`; §5.3
+  `word/2010/wordml` (20b04a8a-b93e-4ecd-9522-96d4bb1847c8) →
+  `w14-drawing-2010.xsd`; §5.4 `word/2010/wordprocessingGroup`
+  (fbe733bf-85e2-46f9-b548-9292b44670ce) → `wpg-2010.xsd`; §5.5
+  `word/2010/wordprocessingCanvas` (0af4dfe1-b07b-41eb-a48b-87aadd16b51b) →
+  `wpc-2010.xsd`.
+- Licence/terms: Microsoft Open Specifications; see the [MS-ODRAWXML]
+  Intellectual Property Rights Notice.
+- Local edits:
+    - Non-breaking spaces from the web listing are replaced by spaces and blank
+      lines are removed.
+    - `xsd:import` schemaLocations name Microsoft's internal files
+      (`oart*.xsd`, `orel.xsd`, `picturee2o.xsd`, `word12.xsd`, …). They are
+      repointed at the bundled `ISO-IEC29500-4_2016/` schemas for the same
+      namespace (DrawingML main → `dml-main.xsd`, relationships →
+      `shared-relationshipReference.xsd`, picture → `dml-picture.xsd`,
+      WordprocessingML → `wml.xsd`, math → `shared-math.xsd`), and duplicate
+      imports of one namespace are collapsed. The w14 import of `wpg`/`wpc`
+      points at `w14-drawing-2010.xsd` (which declares `w14:contentPart`),
+      not at `wml-2010.xsd`.
+    - `a14-2010-main.xsd` `ST_SaturationAmount` restricts
+      `a:ST_PercentageDecimal` instead of `a:ST_Percentage`: in the
+      transitional `dml-main.xsd` that type is a union, which takes no
+      min/maxInclusive facets, and libxml2 refuses to compile it otherwise.
+- `wne-2006-txbx.xsd` is a local shim, not a Microsoft file: `wps` references
+  `wne:txbxContent` (`http://schemas.microsoft.com/office/word/2006/wordml`),
+  for which no schema is published. It declares only that element, typed
+  `w:CT_TxbxContent`.
+- `wml-with-drawing-extensions.xsd` is the local entry schema for
+  WordprocessingML story parts: it imports `wml.xsd` and the three drawing
+  namespaces above.
