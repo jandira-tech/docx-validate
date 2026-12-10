@@ -303,7 +303,11 @@ export const applyMarkupCompatibility = (
             ignorable,
             processContent,
         };
-        for (const attr of Array.from(element.attributes)) {
+        const { attributes } = element;
+        const attrsToRemove = [];
+        // eslint-disable-next-line typescript/prefer-for-of -- for loop is intentional for performance on custom xmldom objects
+        for (let i = 0; i < attributes.length; i++) {
+            const attr = attributes[i];
             // Word understands Office extension attributes even when the part
             // omits Ignorable. The ISO schemas cannot validate these attributes;
             // remove them only from this clone and diagnose the missing directive.
@@ -318,15 +322,18 @@ export const applyMarkupCompatibility = (
                 names.add(attr.name);
                 undeclaredExtensions.set(attr.namespaceURI, names);
                 extensionAttributeCount += 1;
-                element.removeAttributeNode(attr);
+                attrsToRemove.push(attr);
                 continue;
             }
             if (
                 attr.namespaceURI === NS.MC ||
                 (attr.namespaceURI && ignorable.has(attr.namespaceURI) && !opts.understood.has(attr.namespaceURI))
             ) {
-                element.removeAttributeNode(attr);
+                attrsToRemove.push(attr);
             }
+        }
+        for (const attr of attrsToRemove) {
+            element.removeAttributeNode(attr);
         }
         if (element.namespaceURI === NS.MC && element.localName === "AlternateContent") {
             for (const child of children(element)) {

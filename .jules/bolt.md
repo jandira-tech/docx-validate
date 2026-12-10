@@ -62,3 +62,8 @@
 
 **Learning:** Repeatedly calling `findEquivalentPart` within a loop in `PPTXValidator.relatedParts` performs an O(N) array search on every iteration. On large documents, this creates a performance bottleneck.
 **Action:** Replace `findEquivalentPart` with `equivalentPartLookup` hoisted outside the loop to transform O(N) lookups into O(1) cached dictionary lookups, improving iteration speed.
+
+## 2026-11-01 - Preserve attribute order while deferring removals
+
+**Learning:** An indexed pass over xmldom attributes must not remove entries as it advances: removal shifts later entries. Reverse traversal avoids that shift but changes namespace-group order in extension warnings. A forward pass that queues removals preserves both traversal order and safe mutation.
+**Action:** Queue only the attributes to remove, then remove them after the scan. Keep child traversal shared with `getChildElements`. Synthetic collection timings do not establish an end-to-end validator speedup.
