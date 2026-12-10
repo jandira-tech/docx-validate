@@ -199,13 +199,22 @@ describe("extractZipEntries (#675)", () => {
         });
     });
 
+    // The EACCES is simulated rather than made with chmod: chmod denies
+    // nothing to root, and the self-hosted CI runners run as root.
     it("overwrites a file that was already there, and keeps those bytes when a later write fails", async () => {
         await withTempDir(async (dir) => {
             const out = path.join(dir, "out");
             const locked = path.join(out, "locked");
             await fsPromises.mkdir(locked, { recursive: true });
             await fsPromises.writeFile(path.join(out, "keep.xml"), "old");
-            await fsPromises.chmod(locked, 0o555);
+            const denied = path.join(locked, "secret.xml");
+            const writeFile = fsPromises.writeFile.bind(fsPromises);
+            const spy = vi.spyOn(fsPromises, "writeFile").mockImplementation((async (file, data, options) => {
+                if (String(file) === denied) {
+                    throw Object.assign(new Error(`EACCES: permission denied, open '${denied}'`), { code: "EACCES" });
+                }
+                return writeFile(file, data, options);
+            }) as typeof fsPromises.writeFile);
             try {
                 await expect(
                     extractZipEntries(
@@ -219,9 +228,10 @@ describe("extractZipEntries (#675)", () => {
                 ).rejects.toMatchObject({ code: "EACCES" });
                 expect(readFileSync(path.join(out, "keep.xml"), "utf8")).toBe("new");
                 expect(existsSync(path.join(out, "ok.xml"))).toBe(false);
+                expect(existsSync(denied)).toBe(false);
                 expect(existsSync(locked)).toBe(true);
             } finally {
-                await fsPromises.chmod(locked, 0o755);
+                spy.mockRestore();
             }
         });
     });
@@ -302,15 +312,23 @@ describe("findLinkBelow (#675, #939)", () => {
         });
     });
 
+    // Simulated, not made with chmod, which denies nothing to root.
     it("rethrows an lstat error other than a missing path or a file in the way", async () => {
         await withTempDir(async (dir) => {
             const out = path.join(dir, "out");
             await fsPromises.mkdir(out);
-            await fsPromises.chmod(out, 0);
+            const denied = path.join(out, "word");
+            const lstat = fsPromises.lstat.bind(fsPromises);
+            const spy = vi.spyOn(fsPromises, "lstat").mockImplementation((async (file, options) => {
+                if (String(file) === denied) {
+                    throw Object.assign(new Error(`EACCES: permission denied, lstat '${denied}'`), { code: "EACCES" });
+                }
+                return lstat(file, options);
+            }) as typeof fsPromises.lstat);
             try {
                 await expect(findLinkBelow(out, path.join(out, "word", "document.xml"))).rejects.toMatchObject({ code: "EACCES" });
             } finally {
-                await fsPromises.chmod(out, 0o755);
+                spy.mockRestore();
             }
         });
     });

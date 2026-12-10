@@ -54,5 +54,11 @@
 **Action:** Rebase a bot PR before judging it, and judge its head again before merging, since the bot may push after the rebase.
 
 ## 2026-10-31 - Replace Array.from(childNodes) with for loop
-**Learning:** `Array.from(node.childNodes)` forces an allocation of an intermediate array which, in hot code paths parsing deep XML structures via `@xmldom/xmldom`, creates substantial memory and iteration overhead.
-**Action:** Replace `Array.from(node.childNodes)` with standard index-based `for` loops (or a fast `getChildElements` helper) to drastically improve performance. Also, add `// eslint-disable-next-line @typescript-eslint/prefer-for-of` when looping manually to suppress linting warnings on non-iterable `NodeList`s.
+
+**Learning:** `Array.from(node.childNodes)` allocates an intermediate array. Read-only traversals can avoid that allocation with an index loop or the shared `getChildElements` helper. A mock-node benchmark does not establish an end-to-end validator speedup.
+**Action:** Preserve element order and node-type filtering. Keep a snapshot when traversal mutates the child list, and measure real documents before claiming a validation speedup.
+
+## 2026-11-09 - Avoid findEquivalentPart within array scans in PPTXValidator
+
+**Learning:** Repeatedly calling `findEquivalentPart` within a loop in `PPTXValidator.relatedParts` performs an O(N) array search on every iteration. On large documents, this creates a performance bottleneck.
+**Action:** Replace `findEquivalentPart` with `equivalentPartLookup` hoisted outside the loop to transform O(N) lookups into O(1) cached dictionary lookups, improving iteration speed.
