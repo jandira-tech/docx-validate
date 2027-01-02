@@ -16,9 +16,11 @@ jobs:
     build-and-deploy:
         runs-on: self-hosted
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                persist-credentials: false
 
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
               # version comes from the packageManager field in package.json
 
             - name: Install dependencies
@@ -28,7 +30,7 @@ jobs:
               run: pnpm run docs
 
             - name: Deploy to gh-pages
-              uses: peaceiris/actions-gh-pages@v4
+              uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
               with:
                   github_token: ${{ secrets.GITHUB_TOKEN }}
                   publish_dir: ./docs/api

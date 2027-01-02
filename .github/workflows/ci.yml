@@ -30,15 +30,17 @@ jobs:
                 # cutover removed that constraint.
                 node-version: ["24", "26"]
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                persist-credentials: false
 
             # pnpm MUST be on PATH before setup-node resolves `cache: pnpm`
             # (it shells out to `pnpm store path`), otherwise the job dies
             # with "Unable to locate executable file: pnpm".
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
               # version comes from the packageManager field in package.json
 
-            - uses: actions/setup-node@v5
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: ${{ matrix.node-version }}
                   cache: pnpm
@@ -62,7 +64,7 @@ jobs:
               run: pnpm exec tsx scripts/coverage-gate.ts
 
             - name: Upload coverage to Codecov
-              uses: codecov/codecov-action@v5
+              uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
               with:
                   token: ${{ secrets.CODECOV_TOKEN }}
                   files: ./coverage/lcov.info
