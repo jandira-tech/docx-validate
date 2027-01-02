@@ -1,5 +1,9 @@
 name: Publish to npm
 
+# Stages a release on npm. A maintainer approves the staged version before it
+# becomes public. The trusted publisher must name this file, the npm-publish
+# environment, and allow stage publish.
+
 on:
     release:
         types: [published]
@@ -10,50 +14,76 @@ on:
                 required: true
                 type: string
 
-permissions:
-    contents: read
+permissions: {}
 
 concurrency:
     group: npm-publish-${{ github.event.release.tag_name || inputs.tag }}
     cancel-in-progress: false
 
 jobs:
-    publish:
+    build:
         runs-on: ubuntu-latest
-        environment: npm-publish
         permissions:
             contents: read
-            id-token: write
+        outputs:
+            tarball: ${{ steps.pack.outputs.tarball }}
+            dist_tag: ${{ steps.preflight.outputs.dist_tag }}
         env:
             RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
             RELEASE_KIND: ${{ github.event_name == 'release' && (github.event.release.prerelease && 'prerelease' || 'stable') || '' }}
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   ref: ${{ github.event.release.tag_name || inputs.tag }}
                   persist-credentials: false
 
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: "24"
-                  registry-url: "https://registry.npmjs.org"
                   package-manager-cache: false
 
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
               with:
                   cache: false
 
-            - name: Use npm with trusted publishing support
-              run: npm install --global npm@latest
-
-            - name: Install dependencies without a release cache
-              run: pnpm install --frozen-lockfile
+            - name: Install dependencies without lifecycle scripts
+              run: pnpm install --frozen-lockfile --ignore-scripts
 
             - name: Verify version, tests, build, and package contents
               id: preflight
               run: pnpm run release:check
 
-            - name: Publish through npm trusted publishing
+            - id: pack
+              run: |
+                  tarball="$(npm pack)"
+                  echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: tarball
+                  path: ${{ steps.pack.outputs.tarball }}
+                  if-no-files-found: error
+
+    publish:
+        needs: build
+        runs-on: ubuntu-latest
+        environment: npm-publish
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: tarball
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: "24"
+                  registry-url: "https://registry.npmjs.org"
+                  package-manager-cache: false
+
+            - name: Stage through npm trusted publishing
               env:
-                  NPM_DIST_TAG: ${{ steps.preflight.outputs.dist_tag }}
-              run: npm publish --provenance --access public --tag "$NPM_DIST_TAG"
+                  TARBALL: ${{ needs.build.outputs.tarball }}
+                  NPM_DIST_TAG: ${{ needs.build.outputs.dist_tag }}
+              run: npm stage publish --provenance --access public --tag "$NPM_DIST_TAG" "$TARBALL"
